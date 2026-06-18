@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="media/logo.png" />
+<title>G Detailing — Precision Auto Detailing · Rio Grande Valley</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="g-detailing.css" />
+</head>
+<body>
+
+<!-- ============ INTRO LOADER ============ -->
+<div class="loader" id="loader" role="status" aria-label="Loading">
+  <div class="loader-grid" aria-hidden="true"></div>
+  <div class="loader-core">
+    <div class="loader-badge"><img src="media/logo.png" alt="G Detailing" /></div>
+    <div class="loader-track"><span class="loader-fill" id="loaderFill"></span></div>
+  </div>
+  <div class="loader-foot" aria-hidden="true">
+    <span class="loader-tag">Precision Auto Detailing · RGV, TX</span>
+    <span class="loader-count"><span id="loaderNum">0</span><span class="loader-sym">%</span></span>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('loader');
+  if (!el) return;
+  var root = document.documentElement;
+  root.classList.add('is-loading');
+  var fill = document.getElementById('loaderFill');
+  var num = document.getElementById('loaderNum');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var start = performance.now();
+  var MIN = reduce ? 350 : 1600;
+  var pageDone = false, finished = false;
+
+  window.addEventListener('load', function () { pageDone = true; });
+  setTimeout(function () { pageDone = true; }, 4800); // never wait on heavy video
+
+  // Don't clear the loader until the hero reel can actually play THROUGH the
+  // full-car frame, so the panel never uncovers onto a frame that immediately
+  // stalls. Force buffering at that point by pre-seeking the reel here.
+  var HERO_START = 2.0, heroSought = false;
+  function heroReady() {
+    var v = document.querySelector('.hero-video');
+    if (!v) return true;
+    if (!heroSought && v.readyState >= 1) {
+      heroSought = true;
+      try { v.currentTime = HERO_START; } catch (e) {}
+    }
+    if (v.readyState >= 4) return true; // HAVE_ENOUGH_DATA: smooth playthrough
+    for (var i = 0; i < v.buffered.length; i++) {
+      if (v.buffered.start(i) <= HERO_START && v.buffered.end(i) >= HERO_START + 1.2) return true;
+    }
+    return false;
+  }
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function done() {
+    if (finished) return;
+    finished = true;
+    if (num) num.textContent = '100';
+    if (fill) fill.style.transform = 'scaleX(1)';
+    el.classList.add('is-done');
+    document.body.classList.add('loaded');
+    setTimeout(function () {
+      root.classList.remove('is-loading');
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, reduce ? 420 : 1050);
+  }
+
+  function frame(now) {
+    var elapsed = now - start;
+    // Gate the last bit of the bar on the reel being ready, but never hang past
+    // ~4.5s waiting on it — the hard caps below still dismiss the loader.
+    var ready = (elapsed > 4500) || heroReady();
+    var ceil = (pageDone && ready) ? 1 : 0.92;
+    var p = Math.min(easeOut(Math.min(elapsed / MIN, 1)), ceil);
+    if (num) num.textContent = Math.round(p * 100);
+    if (fill) fill.style.transform = 'scaleX(' + p + ')';
+    if (p >= 1 && pageDone && ready && elapsed >= MIN) { done(); return; }
+    requestAnimationFrame(frame);
+  }
+  try { requestAnimationFrame(frame); } catch (e) { done(); }
+
+  // hard fail-safe: dismiss no matter what
+  setTimeout(done, 6500);
+})();
+</script>
+
+
+<!-- ============ HEADER ============ -->
+<header class="head" id="head">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="G Detailing — home"><img class="brand-logo" src="media/logo.png" alt="G Detailing" /></a>
+    <nav class="nav">
+      <a class="navlink" href="#services">Services</a>
+      <a class="navlink" href="#packages">Pricing</a>
+      <a class="navlink" href="#work">Work</a>
+      <a class="navlink" href="#reviews">Reviews</a>
+      <a class="navlink" href="#area">Area</a>
+    </nav>
+    <div class="nav-meta">
+      <a class="nav-phone" href="tel:+19560000000">956 · 000 · 0000</a>
+      <a class="btn btn-red" href="#book">Book a detail <span class="arr">→</span></a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MOBILE MENU ============ -->
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <nav class="mm-links">
+    <a href="#services">Services</a>
+    <a href="#packages">Pricing</a>
+    <a href="#work">Work</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#area">Area</a>
+  </nav>
+  <div class="mm-foot">
+    <a class="btn btn-red mm-book" href="#book">Book a detail <span class="arr">→</span></a>
+    <div class="mm-meta">
+      <a href="tel:+19560000000">956 · 000 · 0000</a>
+      <a href="https://www.instagram.com/g.detailing__/" target="_blank" rel="noopener">Instagram ↗</a>
+    </div>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+    <div class="hero-media">
+      <video class="hero-video" muted loop playsinline preload="auto" poster="media/shots/porsche-cover.jpg">
+        <source src="media/porsche-reel.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="hero-scrim"></div>
+    <div class="wrap">
+      <div class="kicker reveal" style="margin-bottom:26px">Mobile &amp; Studio · Rio Grande Valley</div>
+      <h1 class="display tight hero-title reveal d1">Detail,<br>done right.</h1>
+
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE (credentials) ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="mq">
+      <span class="item">Monthly Checkup Plans</span><span class="item">100+ Vehicles Detailed</span><span class="item">Multiple Maintenance Plans</span><span class="item">Premium Care &amp; Service</span>
+    </div>
+  </div>
+
+  <!-- ============ INTRO / STATEMENT ============ -->
+  <section class="section paper" id="about">
+    <div class="wrap">
+      <h2 class="display" style="font-size:clamp(32px,6vw,86px); max-width:14ch; color:var(--ink)">One car at a time.<br>However long it takes.</h2>
+      <p class="lead" style="margin-top:clamp(28px,3.5vw,44px); max-width:62ch; color:var(--ink)">If you're looking for a trusted professional to take care of your exotic car, your weekend toy, or your everyday ride — we've got you covered.</p>
+      <p class="lead" style="margin-top:18px; max-width:62ch; color:var(--ink)">From paint correction to ceramic coating, interior restoration, and full premium detailing, we bring elite results to every vehicle we touch.</p>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES ============ -->
+  <section class="section paper" id="services" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">What we do</span>
+          <h2 class="display" style="font-size:clamp(34px,6vw,92px); color:var(--ink); margin-top:18px">Services</h2>
+        </div>
+      </div>
+      <div class="svc-list" id="svcList">
+        <!-- rows injected -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PACKAGES ============ -->
+  <section class="section" id="packages" style="padding-top:clamp(64px,8vw,120px)">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:clamp(30px,4vw,52px)">
+        <div>
+          <span class="kicker">Pick your detail</span>
+          <h2 class="display" style="font-size:clamp(34px,6vw,92px); margin-top:18px">Packages</h2>
+        </div>
+        <p class="lead" style="align-self:flex-end; max-width:34ch">Two ways in — a clean, essential wash or the full Gold detail. Every job ends with an exact quote.</p>
+      </div>
+
+      <div class="pkg-grid pkg-grid--two">
+        <!-- basic -->
+        <div class="pkg">
+          <div class="pkg-top">
+            <span class="pkg-tier">Basic</span>
+            <span class="pkg-price">from <b>$&mdash;</b></span>
+          </div>
+          <p class="pkg-blurb">A clean, safe wash that covers the essentials — inside and out.</p>
+          <ul class="pkg-list">
+            <li>2-bucket hand wash</li>
+            <li>Wheels cleaned · tire dressing</li>
+            <li>Air blower &amp; towel dry</li>
+            <li>Windows cleaned</li>
+            <li>Interior blow out &amp; vacuum</li>
+            <li>Quick interior wipe-down</li>
+          </ul>
+          <button class="btn btn-line pkg-cta" type="button" data-quote="Basic">Get a quote <span class="arr">&rarr;</span></button>
+        </div>
+
+        <!-- gold — featured -->
+        <div class="pkg featured">
+          <span class="pop-badge">Gold</span>
+          <div class="pkg-top">
+            <span class="pkg-tier">Gold</span>
+            <span class="pkg-price">from <b>$&mdash;</b></span>
+          </div>
+          <p class="pkg-blurb">The full detail — paint, glass, jambs and a complete interior reset, start to finish.</p>
+          <ul class="pkg-list">
+            <li>Foam bath (pretreat if needed)</li>
+            <li>2-bucket hand wash</li>
+            <li>Wheels deep cleaned</li>
+            <li>Tire dressing (non-sling)</li>
+            <li>Air blower &amp; towel dry</li>
+            <li>Windows cleaned</li>
+            <li>Door &amp; trunk jambs deep cleaned</li>
+            <li>Interior blow out</li>
+            <li>Full deep vacuum</li>
+            <li>Interior scrub down</li>
+            <li>Cupholders, AC vents &amp; door panels detailed</li>
+          </ul>
+          <button class="btn btn-red pkg-cta" type="button" data-quote="Gold">Get a quote <span class="arr">&rarr;</span></button>
+        </div>
+      </div>
+      <p class="mono muted pkg-foot">Prices set per vehicle size &amp; condition — tell us the car and we&rsquo;ll send an exact quote.</p>
+    </div>
+  </section>
+
+  <!-- ============ MAINTENANCE PLANS ============ -->
+  <section class="section paper" id="plans">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:clamp(30px,4vw,52px)">
+        <div>
+          <span class="kicker">Keep it that way</span>
+          <h2 class="display" style="font-size:clamp(34px,6vw,92px); margin-top:18px; color:var(--ink)">Maintenance<br>plans</h2>
+        </div>
+        <p class="lead" style="align-self:flex-end; max-width:34ch; color:var(--on-light-mut)">Recurring maintenance washes on a schedule that suits you — members get priority booking and member-only rates.</p>
+      </div>
+
+      <div class="pkg-grid plans-grid">
+        <div class="pkg">
+          <div class="pkg-top">
+            <span class="pkg-tier">Weekly</span>
+            <span class="pkg-price">from <b>$&mdash;</b><small>/visit</small></span>
+          </div>
+          <p class="pkg-blurb">For daily drivers &amp; show cars that always need to look their best.</p>
+          <ul class="pkg-list">
+            <li>4 maintenance washes a month</li>
+            <li>Interior wipe-down each visit</li>
+            <li>Priority booking</li>
+          </ul>
+          <a class="btn btn-line pkg-cta" href="#book">Start plan <span class="arr">&rarr;</span></a>
+        </div>
+
+        <div class="pkg featured">
+          <span class="pop-badge">Most popular</span>
+          <div class="pkg-top">
+            <span class="pkg-tier">Bi-weekly</span>
+            <span class="pkg-price">from <b>$&mdash;</b><small>/visit</small></span>
+          </div>
+          <p class="pkg-blurb">The sweet spot — keeps paint and interior consistently clean.</p>
+          <ul class="pkg-list">
+            <li>2 maintenance washes a month</li>
+            <li>Interior &amp; exterior every visit</li>
+            <li>Member-only rates</li>
+            <li>We come to you</li>
+          </ul>
+          <a class="btn btn-red pkg-cta" href="#book">Start plan <span class="arr">&rarr;</span></a>
+        </div>
+
+        <div class="pkg">
+          <div class="pkg-top">
+            <span class="pkg-tier">Monthly</span>
+            <span class="pkg-price">from <b>$&mdash;</b><small>/visit</small></span>
+          </div>
+          <p class="pkg-blurb">A monthly checkup to stay ahead of buildup and protect your detail.</p>
+          <ul class="pkg-list">
+            <li>1 maintenance wash a month</li>
+            <li>Coating top-up</li>
+            <li>Priority booking</li>
+          </ul>
+          <a class="btn btn-line pkg-cta" href="#book">Start plan <span class="arr">&rarr;</span></a>
+        </div>
+      </div>
+      <p class="mono muted pkg-foot" style="color:var(--on-light-mut)">Billed per visit · cancel anytime &middot; ask about multi-car &amp; fleet rates.</p>
+    </div>
+  </section>
+
+  <!-- ============ BEFORE / AFTER (pinned scroll-scrub) ============ -->
+  <section id="reveal-sec">
+    <div class="ba-track" id="baTrack">
+      <div class="ba-pin">
+        <div class="wrap ba-stage">
+          <div class="sec-head ba-head">
+            <div>
+              <span class="kicker">Scroll to reveal</span>
+              <h2 class="display" style="font-size:clamp(28px,4.4vw,60px); margin-top:16px">From foam<br>to finish.</h2>
+            </div>
+            <p class="mono muted ba-cap">Corvette Z06 · snow-foam bath to a finished ceramic gloss</p>
+          </div>
+          <div class="ba" id="ba">
+            <div class="layer before"><image-slot id="ba-before" fit="cover" src="media/shots/corvette-foam.jpg" placeholder="Snow-foam"></image-slot></div>
+            <div class="layer after"><image-slot id="ba-after" fit="cover" src="media/shots/corvette-finish.jpg" placeholder="Finished"></image-slot></div>
+            <span class="tag l">Foam</span>
+            <span class="tag r">Finish</span>
+            <div class="ba-handle"></div>
+            <div class="ba-knob" id="baKnob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline><polyline points="15 6 9 12 15 18" opacity=".55"></polyline></svg></div>
+            <div class="ba-scrub" aria-hidden="true"><span class="ba-scrub-fill" id="baScrubFill"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORK ============ -->
+  <section class="section" id="work" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">Tap any car · reel + photos</span>
+          <h2 class="display" style="font-size:clamp(34px,6vw,92px); margin-top:18px">Selected<br>work</h2>
+        </div>
+        <a class="btn btn-line" href="mailto:hello@gdetailing.com?subject=Portfolio%20enquiry" style="align-self:flex-end">View full portfolio <span class="arr">→</span></a>
+      </div>
+      <div class="work-grid" id="workGrid">
+        <!-- cards injected -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROCESS ============ -->
+  <section class="section paper" id="process">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">How it works</span>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Tell us the car</h3><p class="muted">Share your vehicle and the services you want — we inspect, photograph and send a quote.</p></div>
+        <div class="step"><h3>We come to you</h3><p class="muted">Fully mobile across the Valley, or drop it at the studio.</p></div>
+        <div class="step"><h3>Protected &amp; logged</h3><p class="muted">Corrected, coated and documented — with a care guide to keep.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEWS ============ -->
+  <section class="section" id="reviews">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:clamp(28px,3.6vw,46px)">
+        <div>
+          <span class="kicker">What owners will say</span>
+          <h2 class="display" style="font-size:clamp(34px,6vw,92px); margin-top:18px">Reviews,<br>by the car.</h2>
+        </div>
+        <p class="rev-note">Preview &middot; every review tied to the car we detailed</p>
+      </div>
+
+      <div class="rev-grid" id="revGrid">
+        <!-- review cards injected -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SERVICE AREA ============ -->
+  <section class="section" id="area">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:clamp(30px,4vw,56px)">
+        <span class="kicker">Where we go</span>
+      </div>
+      <div class="area">
+        <div>
+          <h2 class="display" style="font-size:clamp(30px,4.6vw,64px)">All across the<br>Rio Grande Valley.</h2>
+        </div>
+        <div class="area-map" role="img" aria-label="Service-area map of the Rio Grande Valley with Weslaco as home base">
+          <!-- Static CartoDB dark_matter tile of the RGV, stitched offline.
+               Pin positions are % of image so they track when the image
+               scales. If the image is ever re-rendered with a different
+               geographic crop, regenerate the percentages via the script
+               that built the PNG (see media/rgv-map.png provenance). -->
+          <img class="rgv-img" src="media/rgv-map.png" width="800" height="600"
+            alt="Map of the Rio Grande Valley centered on Weslaco" loading="lazy" decoding="async" />
+          <div class="rgv-overlay" aria-hidden="true">
+            <!-- service-area cities (positions are % of the centered crop) -->
+            <span class="rgv-pin" style="left:28.23%; top:44.06%"><i></i><b>McAllen</b></span>
+            <span class="rgv-pin" style="left:34.30%; top:30.76%"><i></i><b>Edinburg</b></span>
+            <span class="rgv-pin t-l" style="left:19.55%; top:42.37%"><i></i><b>Mission</b></span>
+            <span class="rgv-pin" style="left:76.82%; top:45.79%"><i></i><b>Harlingen</b></span>
+            <span class="rgv-pin" style="left:82.74%; top:53.64%"><i></i><b>San Benito</b></span>
+            <span class="rgv-pin t-l" style="left:94.90%; top:84.82%"><i></i><b>Brownsville</b></span>
+            <!-- Weslaco home base (dead center). -->
+            <span class="rgv-home" style="left:50%; top:50%">
+              <i></i>
+              <em>
+                <b>WESLACO</b>
+                <s>HOME BASE</s>
+              </em>
+            </span>
+          </div>
+          <span class="rgv-attrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INSTAGRAM / FOLLOW ============ -->
+  <section class="section" id="instagram">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:6px">
+        <div>
+          <span class="kicker">On the grid</span>
+          <h2 class="display" style="font-size:clamp(34px,6vw,92px); margin-top:18px">Follow<br>along.</h2>
+        </div>
+        <a class="btn btn-line" href="https://www.instagram.com/g.detailing__/" target="_blank" rel="noopener" style="align-self:flex-end">
+          <span class="ig-handle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.4"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.6" cy="6.4" r="1.25" fill="currentColor" stroke="none"></circle></svg>
+            @g.detailing__
+          </span>
+        </a>
+      </div>
+      <div class="ig-grid" id="igGrid">
+        <!-- cells injected -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GUARANTEE ============ -->
+  <section class="guarantee paper" id="guarantee">
+    <div class="wrap">
+      <div class="guard-row">
+        <div class="guard-item">
+          <span class="guard-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+          <span class="guard-txt"><b>Satisfaction</b><br>guaranteed</span>
+        </div>
+        <div class="guard-item">
+          <span class="guard-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z"></path></svg></span>
+          <span class="guard-txt"><b>Safe &amp; insured</b><br>process</span>
+        </div>
+        <div class="guard-item">
+          <span class="guard-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z"></path></svg></span>
+          <span class="guard-txt"><b>Premium</b><br>products only</span>
+        </div>
+        <div class="guard-item">
+          <span class="guard-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l1.8-5A3 3 0 0 1 7.7 6h8.6a3 3 0 0 1 2.9 2l1.8 5"></path><path d="M3 13h18v3.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V16H6.5v.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"></path><circle cx="7.2" cy="14.3" r=".9"></circle><circle cx="16.8" cy="14.3" r=".9"></circle></svg></span>
+          <span class="guard-txt"><b>100+ vehicles</b><br>detailed</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BOOK / CTA ============ -->
+  <section class="section book" id="book">
+    <div class="wrap">
+      <span class="kicker">Booking by appointment</span>
+      <h2 class="display tight book-title" style="margin-top:24px">Bring us<br>the car.</h2>
+      <div class="book-row">
+        <p class="lead" style="color:rgba(255,255,255,.82); max-width:42ch">Flexible availability across the Rio Grande Valley. Tell us the vehicle and what you need — we'll handle the rest.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap">
+          <a class="btn btn-dark" href="tel:+19560000000">Call 956 · 000 · 0000</a>
+          <button class="btn qm-open" type="button" data-quote="" style="background:#fff;color:var(--red)">Request a quote <span class="arr">→</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ PROJECT STORY LIGHTBOX ============ -->
+<div class="lb" id="lb" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Project story">
+  <div class="lb-scrim" data-lb-close></div>
+  <div class="lb-inner">
+    <div class="lb-bar">
+      <span class="lb-count mono" id="lbCount"></span>
+      <button class="lb-close" id="lbClose">Close <span aria-hidden="true">✕</span></button>
+    </div>
+    <div class="lb-body">
+      <div class="lb-video" id="lbVideo">
+        <!-- video-slot injected per project -->
+      </div>
+      <div class="lb-info">
+        <span class="kicker" id="lbSvc"></span>
+        <h2 class="display" id="lbName"></h2>
+        <p class="lb-note" id="lbNote"></p>
+        <div class="lb-tags" id="lbTags"></div>
+        <div class="lb-photos-label">The gallery <span class="lb-tap-hint">tap any photo to enlarge</span></div>
+        <div class="lb-photos" id="lbPhotos"></div>
+      </div>
+    </div>
+    <div class="lb-nav">
+      <button id="lbPrev"><span aria-hidden="true">←</span> <span>Prev<br><span class="lb-prev-name" id="lbPrevName"></span></span></button>
+      <button id="lbNext" style="text-align:right"><span>Next<br><span class="lb-next-name" id="lbNextName"></span></span> <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PHOTO VIEWER (gallery zoom) ============ -->
+<div class="izoom" id="izoom" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="izoom-scrim" data-iz-close></div>
+  <button class="izoom-close" id="izClose" type="button" aria-label="Close photo">Close <span aria-hidden="true">✕</span></button>
+  <button class="izoom-arrow izoom-prev" id="izPrev" type="button" aria-label="Previous photo"><span aria-hidden="true">←</span></button>
+  <figure class="izoom-stage">
+    <img id="izImg" alt="" />
+  </figure>
+  <button class="izoom-arrow izoom-next" id="izNext" type="button" aria-label="Next photo"><span aria-hidden="true">→</span></button>
+  <span class="izoom-count mono" id="izCount"></span>
+</div>
+
+<!-- ============ REQUEST A QUOTE MODAL ============ -->
+<div class="qm" id="quoteModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Request a quote">
+  <div class="qm-scrim" data-qm-close></div>
+  <div class="qm-card" role="document">
+    <button class="qm-close" id="qmClose" type="button" aria-label="Close">&#10005;</button>
+
+    <aside class="qm-aside">
+      <span class="kicker nolead">Request a quote</span>
+      <h2 class="display qm-title">Tell us<br>the car.</h2>
+      <p class="qm-sub">A few details and we&rsquo;ll text back an exact quote.</p>
+      <div class="qm-call">
+        <span class="mono">Rather talk?</span>
+        <a href="tel:+19560000000">956 &middot; 000 &middot; 0000</a>
+      </div>
+    </aside>
+
+    <form class="qm-form" id="qmForm" novalidate>
+      <div class="qm-row">
+        <div class="qm-field">
+          <label for="qf-name">Name</label>
+          <input id="qf-name" name="name" type="text" required autocomplete="name" placeholder="Your name" />
+        </div>
+        <div class="qm-field">
+          <label for="qf-phone">Phone</label>
+          <input id="qf-phone" name="phone" type="tel" required autocomplete="tel" placeholder="(956) 000-0000" />
+        </div>
+      </div>
+      <div class="qm-field">
+        <label for="qf-vehicle">Vehicle</label>
+        <input id="qf-vehicle" name="vehicle" type="text" required placeholder="Year, make &amp; model" />
+      </div>
+      <div class="qm-field">
+        <label for="qf-service">What do you need</label>
+        <select id="qf-service" name="service">
+          <option value="" selected>Choose a service&hellip;</option>
+          <optgroup label="Packages">
+            <option>Basic</option>
+            <option>Gold</option>
+          </optgroup>
+          <optgroup label="Maintenance plan">
+            <option value="Weekly">Weekly plan</option>
+            <option value="Bi-weekly">Bi-weekly plan</option>
+            <option value="Monthly">Monthly plan</option>
+          </optgroup>
+          <optgroup label="Services">
+            <option>Full Detailing</option>
+            <option>Paint Correction</option>
+            <option>Ceramic &amp; Wax</option>
+            <option>Shampoo &amp; Extraction</option>
+            <option>Engine &amp; Undercarriage</option>
+            <option>Plastic Restoration</option>
+          </optgroup>
+          <option value="Not sure">Not sure &mdash; recommend something</option>
+        </select>
+      </div>
+      <div class="qm-field">
+        <label for="qf-notes">Anything else <span class="qm-opt">optional</span></label>
+        <textarea id="qf-notes" name="notes" rows="2" placeholder="Condition, problem areas, timing&hellip;"></textarea>
+      </div>
+      <button class="btn btn-red qm-submit" type="submit">Send quote request <span class="arr">&rarr;</span></button>
+    </form>
+
+    <div class="qm-done" id="qmDone" hidden>
+      <span class="qm-done-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+      <h3 class="display qm-done-title">Request sent.</h3>
+      <p class="qm-done-msg">Thanks<span id="qmDoneName"></span> &mdash; we&rsquo;ve got the details and we&rsquo;ll text a quote to <span id="qmDonePhone">your phone</span> shortly.</p>
+      <button class="btn btn-line qm-done-close" id="qmDoneClose" type="button">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-word">G Detailing<span class="dot">.</span></div>
+    <div class="foot-cols">
+      <div class="foot-col">
+        <h4>Studio</h4>
+        <p>Rio Grande Valley</p>
+        <a href="tel:+19560000000">956 · 000 · 0000</a>
+        <a href="mailto:hello@gdetailing.com">hello@gdetailing.com</a>
+      </div>
+      <div class="foot-col">
+        <h4>Follow</h4>
+        <a href="https://www.instagram.com/g.detailing__/" target="_blank" rel="noopener">Instagram ↗</a>
+      </div>
+      <div class="foot-col">
+        <h4>Hours</h4>
+        <p>By appointment</p>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© 2025 G Detailing · RGV</span>
+    </div>
+  </div>
+</footer>
+
+<script src="image-slot.js"></script>
+<script src="video-slot.js"></script>
+<script src="g-detailing.js"></script>
+</body>
+</html>
