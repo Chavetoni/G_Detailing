@@ -37,13 +37,18 @@
    body. Some iOS/Android Chrome modes ignore body{overflow-x:hidden} when a
    fixed-position child has any sub-pixel width past the viewport. Belt +
    braces — both html and body. */
-html{ -webkit-text-size-adjust:100%; overflow-x:hidden; max-width:100%; }
+html{ -webkit-text-size-adjust:100%; overflow-x:hidden; overflow-x:clip; max-width:100%; }
 body{
   margin:0; background:var(--black); color:var(--on-dark);
   font-family:var(--sans); font-size:17px; line-height:1.5;
   font-weight:400; letter-spacing:.002em;
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
-  overflow-x:hidden; max-width:100%;
+  /* clip (not hidden) so the root stays sticky-safe: `overflow-x:hidden` forces
+     overflow-y to `auto`, making body a scroll container that silently breaks
+     `position:sticky` descendants (e.g. the .ba-pin scroll-to-reveal). `clip`
+     contains horizontal overflow without creating that scroll container.
+     `hidden` kept first as the pre-Safari-16 fallback. */
+  overflow-x:hidden; overflow-x:clip; max-width:100%;
 }
 /* No section may push past the viewport, regardless of what's inside it.
    `clip` is preferred (no scroll container, no containing-block side effects);
